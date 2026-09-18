@@ -1,0 +1,11 @@
+dist/
+node_modules/
+__pycache__/
+*.py[cod]
+*.vsix
+*.zip
+examples/hello-memory/memory-demo
+examples/hello-memory/memory-demo.exe
+examples/hello-memory/build/
+integration-snapshot.json
+.DS_Store

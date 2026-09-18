@@ -1,0 +1,220 @@
+{
+  "pid": 4242,
+  "executable": "/home/me/cpp_test/test",
+  "frame": {
+    "name": "main"
+  },
+  "selected": "ptr",
+  "warnings": [
+    "布局示例 · 测试数据"
+  ],
+  "variables": [
+    {
+      "name": "a",
+      "expression": "a",
+      "type": "int",
+      "value": "100",
+      "address": "0x7fffffffdcc4"
+    },
+    {
+      "name": "ptr",
+      "expression": "ptr",
+      "type": "int *",
+      "value": "0x55555556b6c0",
+      "address": "0x7fffffffdcc8",
+      "target": "0x55555556b6c0"
+    },
+    {
+      "name": "res",
+      "expression": "res",
+      "type": "const int",
+      "value": "98765400",
+      "address": "0x7fffffffdcc0"
+    }
+  ],
+  "maps": [
+    {
+      "start": "0x555555554000",
+      "end": "0x555555555000",
+      "perms": "r--p",
+      "path": "/home/me/cpp_test/test"
+    },
+    {
+      "start": "0x555555555000",
+      "end": "0x555555556000",
+      "perms": "r-xp",
+      "path": "/home/me/cpp_test/test"
+    },
+    {
+      "start": "0x555555556000",
+      "end": "0x555555557000",
+      "perms": "r--p",
+      "path": "/home/me/cpp_test/test"
+    },
+    {
+      "start": "0x555555557000",
+      "end": "0x555555558000",
+      "perms": "r--p",
+      "path": "/home/me/cpp_test/test"
+    },
+    {
+      "start": "0x555555558000",
+      "end": "0x555555559000",
+      "perms": "rw-p",
+      "path": "/home/me/cpp_test/test"
+    },
+    {
+      "start": "0x555555559000",
+      "end": "0x55555557a000",
+      "perms": "rw-p",
+      "path": "[heap]"
+    },
+    {
+      "start": "0x7ffff7a0c000",
+      "end": "0x7ffff7a34000",
+      "perms": "r--p",
+      "path": "/usr/lib/libc.so.6"
+    },
+    {
+      "start": "0x7ffff7a34000",
+      "end": "0x7ffff7b97000",
+      "perms": "r-xp",
+      "path": "/usr/lib/libc.so.6"
+    },
+    {
+      "start": "0x7ffff7b97000",
+      "end": "0x7ffff7bf1000",
+      "perms": "r--p",
+      "path": "/usr/lib/libc.so.6"
+    },
+    {
+      "start": "0x7ffff7bf1000",
+      "end": "0x7ffff7bf3000",
+      "perms": "rw-p",
+      "path": "/usr/lib/libc.so.6"
+    },
+    {
+      "start": "0x7ffff7bf3000",
+      "end": "0x7ffff7c00000",
+      "perms": "rw-p",
+      "path": ""
+    },
+    {
+      "start": "0x7ffff7c00000",
+      "end": "0x7ffff7c9d000",
+      "perms": "r--p",
+      "path": "/usr/lib/libstdc++.so.6"
+    },
+    {
+      "start": "0x7ffff7c9d000",
+      "end": "0x7ffff7e50000",
+      "perms": "r-xp",
+      "path": "/usr/lib/libstdc++.so.6"
+    },
+    {
+      "start": "0x7ffff7e50000",
+      "end": "0x7ffff7e58000",
+      "perms": "rw-p",
+      "path": "/usr/lib/libstdc++.so.6"
+    },
+    {
+      "start": "0x7ffff7f80000",
+      "end": "0x7ffff7f90000",
+      "perms": "rw-p",
+      "path": ""
+    },
+    {
+      "start": "0x7ffff7fc2000",
+      "end": "0x7ffff7fc6000",
+      "perms": "r--p",
+      "path": "[vvar]"
+    },
+    {
+      "start": "0x7ffff7fc6000",
+      "end": "0x7ffff7fc8000",
+      "perms": "r-xp",
+      "path": "[vdso]"
+    },
+    {
+      "start": "0x7ffffffde000",
+      "end": "0x7ffffffff000",
+      "perms": "rw-p",
+      "path": "[stack]"
+    },
+    {
+      "start": "0xffffffffff600000",
+      "end": "0xffffffffff601000",
+      "perms": "--xp",
+      "path": "[vsyscall]"
+    }
+  ],
+  "sections": [
+    {
+      "start": "0x555555554318",
+      "end": "0x555555554334",
+      "name": ".interp",
+      "module": "/home/me/cpp_test/test"
+    },
+    {
+      "start": "0x555555555080",
+      "end": "0x5555555552b9",
+      "name": ".text",
+      "module": "/home/me/cpp_test/test"
+    },
+    {
+      "start": "0x555555556000",
+      "end": "0x555555556022",
+      "name": ".rodata",
+      "module": "/home/me/cpp_test/test"
+    },
+    {
+      "start": "0x555555557fe8",
+      "end": "0x555555558028",
+      "name": ".got.plt",
+      "module": "/home/me/cpp_test/test"
+    },
+    {
+      "start": "0x555555558028",
+      "end": "0x555555558038",
+      "name": ".data",
+      "module": "/home/me/cpp_test/test"
+    },
+    {
+      "start": "0x555555558040",
+      "end": "0x555555558158",
+      "name": ".bss",
+      "module": "/home/me/cpp_test/test"
+    },
+    {
+      "start": "0x7ffff7a34100",
+      "end": "0x7ffff7b96000",
+      "name": ".text",
+      "module": "/usr/lib/libc.so.6"
+    },
+    {
+      "start": "0x7ffff7b97000",
+      "end": "0x7ffff7b98abc",
+      "name": ".rodata",
+      "module": "/usr/lib/libc.so.6"
+    },
+    {
+      "start": "0x7ffff7bf1800",
+      "end": "0x7ffff7bf2000",
+      "name": ".data",
+      "module": "/usr/lib/libc.so.6"
+    },
+    {
+      "start": "0x7ffff7bf2000",
+      "end": "0x7ffff7bff900",
+      "name": ".bss",
+      "module": "/usr/lib/libc.so.6"
+    },
+    {
+      "start": "0x7ffff7c9d000",
+      "end": "0x7ffff7e49000",
+      "name": ".text",
+      "module": "/usr/lib/libstdc++.so.6"
+    }
+  ],
+  "addressBits": 64
+}

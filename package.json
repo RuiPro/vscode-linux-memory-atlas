@@ -1,0 +1,89 @@
+{
+  "name": "linux-memory-atlas",
+  "displayName": "Linux Memory Atlas · 内存布局",
+  "description": "Linux/GDB process address map with ELF sections and variable address navigation.",
+  "version": "0.4.1",
+  "publisher": "local-tools",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.93.0"
+  },
+  "categories": [
+    "Debuggers",
+    "Visualization"
+  ],
+  "keywords": [
+    "gdb",
+    "linux",
+    "memory",
+    "address",
+    "cppdbg"
+  ],
+  "main": "./extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "ms-vscode.cpptools"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "activationEvents": [
+    "onDebug:cppdbg"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "memoryAtlas.open",
+        "title": "打开进程内存布局",
+        "category": "Memory Atlas"
+      },
+      {
+        "command": "memoryAtlas.locate",
+        "title": "在内存布局中定位",
+        "category": "Memory Atlas",
+        "icon": "$(target)"
+      },
+      {
+        "command": "memoryAtlas.locateMenu",
+        "title": "在内存布局中定位",
+        "category": "Memory Atlas"
+      }
+    ],
+    "menus": {
+      "debug/variables/context": [
+        {
+          "command": "memoryAtlas.locate",
+          "when": "debugType == cppdbg && debugState == stopped",
+          "group": "inline@20"
+        },
+        {
+          "command": "memoryAtlas.locateMenu",
+          "when": "debugType == cppdbg && debugState == stopped",
+          "group": "navigation@20"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "memoryAtlas.locateMenu",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test test/model.test.js test/layout.test.js",
+    "package": "python tools/package_vsix.py"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RuiPro/vscode-linux-memory-atlas.git"
+  },
+  "homepage": "https://github.com/RuiPro/vscode-linux-memory-atlas#readme",
+  "bugs": {
+    "url": "https://github.com/RuiPro/vscode-linux-memory-atlas/issues"
+  }
+}

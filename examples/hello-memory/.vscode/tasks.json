@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "C++: build memory demo",
+      "type": "process",
+      "command": "/usr/bin/g++",
+      "args": [
+        "-std=c++17",
+        "-g",
+        "-O0",
+        "-fno-omit-frame-pointer",
+        "-Wall",
+        "-Wextra",
+        "${workspaceFolder}/main.cpp",
+        "-o",
+        "${workspaceFolder}/memory-demo"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    }
+  ]
+}
