@@ -9,7 +9,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = (
     "package.json", "extension.js", "model.js", "collector.py", "README.md",
-    "LICENSE", "CHANGELOG.md", ".gitignore", ".gitattributes",
+    "LICENSE", "CHANGELOG.md", ".gitignore", ".gitattributes", "screenshot.png",
 )
 SOURCE_TREES = {
     "media": {".js", ".css", ".png", ".svg"},

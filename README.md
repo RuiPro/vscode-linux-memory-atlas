@@ -22,6 +22,8 @@
 
 ## 预览
 
+![Memory Atlas 调试截图，显示区段筛选、映射权限和指针连线](./screenshot.png)
+
 <details>
 <summary>展开查看完整内存视图</summary>
 
