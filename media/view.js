@@ -4,6 +4,11 @@ const { buildOverview, locate: findAddress, contains, overlap, formatBytes } = A
 let snapshot, overview, selected, selectedExpression;
 const openNodes = new Set();
 const $ = id => document.getElementById(id);
+const regionFilters = {
+  unmapped: $('show-unmapped'),
+  unreadable: $('show-unreadable'),
+  unwritable: $('show-unwritable')
+};
 const make = (tag, text, className) => {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -223,6 +228,22 @@ function regionNode(group) {
   hydrate(); groupNode.addEventListener('toggle', hydrate);
   return wrapper;
 }
+function updateRegionVisibility() {
+  if (!overview) return;
+  const { unmapped, unreadable, unwritable } = regionFilters;
+  const map = $('map');
+  let anyVisible = false;
+  for (const [index, group] of overview.groups.entries()) {
+    const visible = group.kind === 'gap' ? unmapped.checked :
+      (unreadable.checked || group.readable !== false) &&
+      (unwritable.checked || group.writable !== false);
+    map.children[index].hidden = !visible;
+    anyVisible ||= visible;
+  }
+  map.hidden = !anyVisible;
+  $('empty-map').hidden = anyVisible;
+  drawConnections();
+}
 function render() {
   if (!snapshot) return;
   try { overview = buildOverview(snapshot); }
@@ -233,50 +254,50 @@ function render() {
   }
   selected = snapshot.variables.find(v => v.expression === selectedExpression);
   renderInspector(); renderVariables();
-  $('map').replaceChildren();
-  for (const group of overview.groups) $('map').append(regionNode(group));
+  const regions = document.createDocumentFragment();
+  for (const group of overview.groups) regions.append(regionNode(group));
+  $('map').replaceChildren(regions);
   $('address-limit').textContent = '地址上界（不含） 2^' + overview.addressBits;
-  requestAnimationFrame(drawConnections);
+  updateRegionVisibility();
 }
-function svg(tag, attributes) {
-  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
-  return node;
+function connectionPath(kind, box) {
+  const source = $(kind + '-source');
+  const destination = $(kind + '-destination');
+  if (!source || !destination || destination.closest('[hidden]')) return '';
+
+  const s = source.getBoundingClientRect();
+  const t = destination.querySelector('.position-dot').getBoundingClientRect();
+  const start = { x: s.right - box.left + 2, y: (s.top + s.bottom) / 2 - box.top };
+  const end = { x: t.left - box.left + 4, y: (t.top + t.bottom) / 2 - box.top };
+  let stem;
+  if (start.x < end.x - 15) {
+    const bend = start.x + (kind === 'storage' ? .4 : .68) * (end.x - start.x);
+    stem = `M ${start.x} ${start.y} H ${bend} V ${end.y} H ${end.x}`;
+  } else {
+    const gutter = kind === 'storage' ? 2 : 7;
+    stem = `M ${s.left - box.left} ${start.y} H ${gutter} V ${end.y} H ${end.x}`;
+  }
+  const arrow = `M ${end.x - 6} ${end.y - 4} L ${end.x} ${end.y} L ${end.x - 6} ${end.y + 4}`;
+  return stem + ' ' + arrow;
 }
 function drawConnections() {
-  const overlay = $('connections'), board = $('board');
-  overlay.replaceChildren();
-  if (!selected || !board) return;
-  const box = board.getBoundingClientRect();
-  overlay.setAttribute('viewBox', '0 0 ' + box.width + ' ' + box.height);
-  for (const kind of ['storage', 'target']) {
-    const source = $(kind + '-source'), destination = $(kind + '-destination');
-    if (!source || !destination) continue;
-    const s = source.getBoundingClientRect(), t = destination.querySelector('.position-dot').getBoundingClientRect();
-    const start = { x: s.right - box.left + 2, y: (s.top + s.bottom)/2 - box.top };
-    const end = { x: t.left - box.left + 4, y: (t.top + t.bottom)/2 - box.top };
-    let d;
-    if (start.x < end.x - 15) {
-      const bend = start.x + (kind === 'storage' ? .4 : .68)*(end.x-start.x);
-      d = 'M '+start.x+' '+start.y+' H '+bend+' V '+end.y+' H '+end.x;
-    } else {
-      const gutter = 2 + (kind === 'storage' ? 0 : 5);
-      d = 'M '+(s.left-box.left)+' '+start.y+' H '+gutter+' V '+end.y+' H '+end.x;
-    }
-    overlay.append(svg('path', { d, class: 'connector ' + kind, fill: 'none', 'stroke-width': '1.7' }));
-    overlay.append(svg('path', { d:'M '+(end.x-6)+' '+(end.y-4)+' L '+end.x+' '+end.y+' L '+(end.x-6)+' '+(end.y+4),
-      class:'connector '+kind, fill:'none', 'stroke-width':'1.7' }));
-  }
+  // The overlay stays in the viewport while the address rows scroll underneath.
+  const box = $('connections').getBoundingClientRect();
+  const storage = connectionPath('storage', box);
+  const target = connectionPath('target', box);
+  $('storage-connector').setAttribute('d', storage);
+  $('target-connector').setAttribute('d', target);
 }
 $('refresh').addEventListener('click', () => vscode.postMessage({ type: 'refresh' }));
+for (const checkbox of Object.values(regionFilters)) checkbox.addEventListener('change', updateRegionVisibility);
 $('search').addEventListener('submit', event => {
   event.preventDefault();
   const expression = $('expression').value.trim();
   if (expression) vscode.postMessage({ type: 'locate', expression });
 });
-new ResizeObserver(() => requestAnimationFrame(drawConnections)).observe($('board'));
-window.addEventListener('resize', drawConnections);
-window.addEventListener('scroll', () => requestAnimationFrame(drawConnections), { passive: true });
+const geometryObserver = new ResizeObserver(drawConnections);
+for (const node of [$('viewport'), $('board'), document.querySelector('.inspector')]) geometryObserver.observe(node);
+$('content').addEventListener('scroll', drawConnections, { passive: true });
 window.addEventListener('message', event => {
   const message = event.data;
   if (message.type === 'status') {

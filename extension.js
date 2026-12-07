@@ -55,21 +55,38 @@ function activate(context) {
     panel.webview.html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
       <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${panel.webview.cspSource}; script-src 'nonce-${nonce}';">
       <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${resource('view.css')}"></head>
-      <body><header><div><h1>内存布局</h1><div class="header-meta"><span id="meta"></span><span id="status" role="status">请停在断点</span></div></div><button id="refresh">刷新</button></header>
-      <main id="board">
-        <aside class="inspector">
-          <div id="details"></div>
-          <form id="search"><input id="expression" placeholder="变量表达式" aria-label="变量表达式"><button>定位</button></form>
-          <div class="variables-title">当前栈帧变量</div><div id="locals"></div>
-        </aside>
-        <section class="diagram" aria-label="内存段总览">
-          <div class="axis"><span>低地址 0x0 ↓</span><span>大小 · 起始 / 结束地址</span></div>
-          <div id="map"></div>
-          <div class="axis bottom"><span id="address-limit">地址上界</span><span>点击段名展开子区段</span></div>
-        </section>
-        <svg id="connections" aria-hidden="true"></svg>
-      </main>
-      <footer><div class="legend"><span class="storage">● 变量自身</span><span class="target">● 指针目标</span><span>R 可读 · W 可写；亮色允许，灰色划线不允许，虚线未知</span></div>范围 [起, 止)，不含结束地址。大小按 1024 换算；未映射表示未出现在当前进程映射表中。各区高度示意，全部空隙均保留。</footer>
+      <body>
+      <header>
+        <div class="header-title"><h1>内存布局</h1><div class="header-meta"><span id="meta"></span><span id="status" role="status">请停在断点</span></div></div>
+        <div class="region-filters" role="group" aria-label="区段筛选">
+          <label><input id="show-unmapped" type="checkbox" checked>查看未映射区域</label>
+          <label><input id="show-unreadable" type="checkbox" checked>查看不可读</label>
+          <label><input id="show-unwritable" type="checkbox" checked>查看不可写</label>
+        </div>
+        <button id="refresh">刷新</button>
+      </header>
+      <div id="viewport">
+        <main id="content" tabindex="0" aria-label="内存布局内容">
+          <div id="board">
+            <aside class="inspector">
+              <div id="details"></div>
+              <form id="search"><input id="expression" placeholder="变量表达式" aria-label="变量表达式"><button>定位</button></form>
+              <div class="variables-title">当前栈帧变量</div><div id="locals"></div>
+            </aside>
+            <section class="diagram" aria-label="内存段总览">
+              <div class="axis"><span>低地址 0x0 ↓</span><span>大小 · 起始 / 结束地址</span></div>
+              <div id="map"></div>
+              <p id="empty-map" class="muted" hidden>没有符合当前筛选条件的区段。</p>
+              <div class="axis bottom"><span id="address-limit">地址上界</span><span>点击段名展开子区段</span></div>
+            </section>
+          </div>
+          <footer><div class="legend"><span class="storage">● 变量自身</span><span class="target">● 指针目标</span><span>R 可读 · W 可写；亮色允许，灰色划线不允许，虚线未知</span></div>范围 [起, 止)，不含结束地址。大小按 1024 换算；未映射表示未出现在当前进程映射表中。各区高度示意。</footer>
+        </main>
+        <svg id="connections" aria-hidden="true">
+          <path id="storage-connector" class="connector storage"></path>
+          <path id="target-connector" class="connector target"></path>
+        </svg>
+      </div>
       <script nonce="${nonce}" src="${resource('layout.js')}"></script>
       <script nonce="${nonce}" src="${resource('view.js')}"></script></body></html>`;
     panel.onDidDispose(() => { panel = undefined; invalidate('视图已关闭'); });

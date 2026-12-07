@@ -4,7 +4,7 @@
 
 支持 **Linux + g++ + GDB + Microsoft C/C++（cppdbg）**。Windows 用户通过 WSL 使用，也可以通过 Remote SSH 调试 Linux 主机上的程序。
 
-当前版本：**0.4.1**。该版本补充文档、可直接打开的 C++ 示例和源码打包流程；内存视图功能与 0.4.0 相同。
+当前版本 **0.4.2** 固定了内存视图顶部栏，修复了滚动时的变量连线错位，并加入区段筛选。
 
 ## 从哪里开始
 
@@ -78,8 +78,8 @@ python3 tools/package_vsix.py
 
 ```text
 dist/
-├── linux-memory-atlas-0.4.1.vsix
-├── linux-memory-atlas-0.4.1-source.zip
+├── linux-memory-atlas-0.4.2.vsix
+├── linux-memory-atlas-0.4.2-source.zip
 └── SHA256SUMS
 ```
 
@@ -107,7 +107,7 @@ py -3 tools/package_vsix.py
 
 1. 打开 VS Code 的扩展面板，安装 Microsoft 的 **C/C++**（`ms-vscode.cpptools`）。
 2. 按 `Ctrl+Shift+P` 打开命令面板，执行 **Extensions: Install from VSIX...**（从 VSIX 安装）。
-3. 选择生成的 `dist/linux-memory-atlas-0.4.1.vsix`。
+3. 选择生成的 `dist/linux-memory-atlas-0.4.2.vsix`。
 4. 安装完成后执行 **Developer: Reload Window**（重新加载窗口）。
 5. 打开你信任的 C++ 项目文件夹；扩展不在受限模式的工作区中启用。
 
@@ -115,7 +115,7 @@ py -3 tools/package_vsix.py
 
 ```bash
 code --install-extension ms-vscode.cpptools
-code --install-extension ./dist/linux-memory-atlas-0.4.1.vsix --force
+code --install-extension ./dist/linux-memory-atlas-0.4.2.vsix --force
 ```
 
 更新旧版本时重新选择新版 VSIX，再重新加载窗口即可。发布者 ID 沿用 `local-tools`，可以覆盖升级已有的本地安装。
@@ -280,7 +280,7 @@ g++ -std=c++17 -g -O0 -fno-omit-frame-pointer -Wall -Wextra main.cpp -o memory-d
 
 ## 5. 如何阅读内存视图
 
-- **起 / 止**：真实虚拟地址，采用 `[起, 止)`，不包含结束地址；上一行的结束地址与下一行的起始地址相同。
+- **起 / 止**是区段的真实虚拟地址，采用 `[起, 止)`，结束地址为排他上界。三项筛选全部勾选时，相邻行的起止地址相接。
 - **大小**：直接显示在区段行上，每级按 1024 换算为 B / KB / MB / GB / TB / PB / EB；悬停可看精确字节数。
 - **R / W**：R 为读取、W 为写入。亮色表示映射允许，灰色划线表示不允许，虚线表示权限未知；悬停标签可看原始权限字符串。
 - **蓝线 / 黄线**：蓝线指变量对象自身的地址，黄线指针保存的目标地址。对 `int* ptr`，`&ptr` 和 `ptr` 是两个不同地址。
@@ -289,6 +289,7 @@ g++ -std=c++17 -g -O0 -fno-omit-frame-pointer -Wall -Wextra main.cpp -o memory-d
 - **系统辅助区**：进程映射表里的 vDSO、vvar、vsyscall 等辅助映射。
 - **未映射区域**：当前进程映射表中没有对应区间。它不是这台电脑「空闲了多少物理内存」，也不是显示错误；虚拟地址空间本来就允许有很大的空隙。
 - **不可访问 · 已映射**：存在映射但没有 r/w/x 权限，与「未映射」不同。仅可执行的映射也会让 R/W 都置灰，但不属于无任何访问权限。
+- 顶部的「查看未映射区域」「查看不可读」「查看不可写」默认勾选。取消第一项会隐藏未映射空隙，后两项分别隐藏已知不可读和已知不可写的映射。目标区段被隐藏时，对应连线会暂时收起，变量卡片仍显示地址。
 
 完整视图覆盖指针位宽内的地址值域：64 位到排他上界 `2^64`，32 位到 `2^32`。尾部可以包含架构空洞和非用户地址，不能据此推断整个内核地址布局，也不代表所有地址都可用于分配。行高是示意比例，不按字节数绘制。
 

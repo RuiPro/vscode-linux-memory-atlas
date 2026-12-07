@@ -2,7 +2,7 @@
   "name": "linux-memory-atlas",
   "displayName": "Linux Memory Atlas · 内存布局",
   "description": "Linux/GDB process address map with ELF sections and variable address navigation.",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "publisher": "local-tools",
   "license": "MIT",
   "engines": {

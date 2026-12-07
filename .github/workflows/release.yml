@@ -1,0 +1,96 @@
+name: Publish VSIX release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vsix-release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the tagged source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the extension version
+        id: package
+        shell: python
+        run: |
+          import json
+          import os
+          from pathlib import Path
+
+          package = json.loads(Path("package.json").read_text(encoding="utf-8"))
+          tag = os.environ["GITHUB_REF_NAME"]
+          version = package["version"]
+          if tag != f"v{version}":
+              raise SystemExit(f"::error::Tag {tag} does not match package.json version {version}.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print(f"basename={package['name']}-{version}", file=output)
+
+      - name: Test the extension
+        run: npm test
+
+      - name: Build and verify the packages
+        run: |
+          python3 tools/package_vsix.py
+          cd dist
+          sha256sum --check --strict SHA256SUMS
+
+      - name: Publish the GitHub Release
+        working-directory: dist
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PACKAGE_BASENAME: ${{ steps.package.outputs.basename }}
+        run: |
+          import json
+          import os
+          import subprocess
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          basename = os.environ["PACKAGE_BASENAME"]
+          assets = [f"{basename}.vsix", f"{basename}-source.zip", "SHA256SUMS"]
+
+          def gh_release(command, *args, **options):
+              return subprocess.run(["gh", "release", command, tag, *args], **options)
+
+          lookup = gh_release("view", "--json", "isDraft,assets", capture_output=True, text=True)
+          if lookup.returncode:
+              if lookup.stderr.strip() != "release not found":
+                  raise SystemExit(lookup.stderr.strip() or f"Release lookup failed (gh exit {lookup.returncode}).")
+              gh_release("create", *assets, "--verify-tag", "--generate-notes",
+                         "--title", f"Linux Memory Atlas {tag}", check=True)
+              raise SystemExit(0)
+
+          release = json.loads(lookup.stdout)
+          if release["isDraft"]:
+              # Replace the draft's generated assets together so the checksums match.
+              gh_release("upload", *assets, "--clobber", check=True)
+              gh_release("edit", "--draft=false", check=True)
+              raise SystemExit(0)
+
+          existing = {asset["name"]: asset["state"] for asset in release["assets"]
+                      if asset["name"] in assets}
+          if not existing:
+              gh_release("upload", *assets, check=True)
+          elif all(existing.get(asset) == "uploaded" for asset in assets):
+              print(f"Release {tag} already has all three assets.")
+          else:
+              raise SystemExit(f"::error::Release {tag} has an incomplete asset set. "
+                               "Restore the matching files before retrying.")

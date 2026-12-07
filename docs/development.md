@@ -106,23 +106,18 @@ git push -u origin main
 
 也可使用已经绑定到该账号的 SSH 密钥。不要把访问令牌写进远程 URL、脚本或提交记录。
 
-## 发布可下载的安装包（可选）
+## 用 GitHub Actions 发布安装包
 
-推送源码本身不会自动创建 GitHub Release，也不会自动发布到 VS Code Marketplace。
+将包含工作流和版本变更的提交推送到 GitHub，再给该提交打版本标签。标签格式为 `v主版本.次版本.修订号`，数字必须与 `package.json` 的 `version` 一致。以 0.4.2 为例：
 
-1. 在仓库根目录运行打包脚本，得到 `dist` 下三个文件。
-2. 对已经验证的提交创建并推送版本标签，例如首次发布 0.4.1：
+```bash
+git tag -a v0.4.2 -m "Linux Memory Atlas 0.4.2"
+git push origin v0.4.2
+```
 
-   ```bash
-   git tag -a v0.4.1 -m "Linux Memory Atlas 0.4.1"
-   git push origin v0.4.1
-   ```
+`Publish VSIX release` 工作流会运行单元测试、打包并校验 SHA-256，然后将 VSIX、源码 ZIP 和 `SHA256SUMS` 上传到该标签的 Release。工作流使用 GitHub Actions 自带的 `GITHUB_TOKEN`，无需额外配置令牌。
 
-   如果本地或远程已经有该标签，不要强制覆盖；先确认它指向正确提交。
-
-3. 在 GitHub 仓库的 Releases 页面选择 **Draft a new release**，选中 `v0.4.1` 标签。
-4. 标题填写 `Linux Memory Atlas 0.4.1`，参照 [CHANGELOG](../CHANGELOG.md) 写说明。
-5. 上传 `linux-memory-atlas-0.4.1.vsix`、`linux-memory-atlas-0.4.1-source.zip` 和 `SHA256SUMS`，然后发布。
+可在仓库的 **Actions** 页面查看进度，完成后从 **Releases** 下载。构建失败可在 Actions 中重跑原任务。重跑会重新上传草稿中由工作流生成的附件，已发布且附件齐全的 Release 会直接跳过。若已发布的 Release 只剩部分附件，需用同一批构建的文件补齐，以保持校验值一致。
 
 `package.json` 的发布者保持 `local-tools`，用于已有本地安装的升级。它不代表已经注册 Marketplace 发布者；本项目当前交付的是 GitHub 源码和 VSIX。
 
