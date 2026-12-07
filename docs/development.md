@@ -108,7 +108,7 @@ git push -u origin main
 
 ## 用 GitHub Actions 发布安装包
 
-将包含工作流和版本变更的提交推送到 GitHub，再给该提交打版本标签。标签格式为 `v主版本.次版本.修订号`，数字必须与 `package.json` 的 `version` 一致。以 0.4.2 为例：
+将包含工作流和版本变更的提交推送到 GitHub，再给该提交打版本标签。标签可以带 `v` 前缀，数字必须与该提交的 `package.json` 中的 `version` 一致。下面以尚未创建标签的 0.4.2 为例：
 
 ```bash
 git tag -a v0.4.2 -m "Linux Memory Atlas 0.4.2"
@@ -116,6 +116,8 @@ git push origin v0.4.2
 ```
 
 `Publish VSIX release` 工作流会运行单元测试、打包并校验 SHA-256，然后将 VSIX、源码 ZIP 和 `SHA256SUMS` 上传到该标签的 Release。工作流使用 GitHub Actions 自带的 `GITHUB_TOKEN`，无需额外配置令牌。
+
+如果标签已存在，打开 **Actions** → **Publish VSIX release** → **Run workflow**，分支选择 `main`，输入 GitHub 上已有的完整标签名，例如 `0.4.2`。工作流从该标签指向的提交构建，并上传到同一标签对应的 Release。
 
 可在仓库的 **Actions** 页面查看进度，完成后从 **Releases** 下载。构建失败可在 Actions 中重跑原任务。重跑会重新上传草稿中由工作流生成的附件，已发布且附件齐全的 Release 会直接跳过。若已发布的 Release 只剩部分附件，需用同一批构建的文件补齐，以保持校验值一致。
 
